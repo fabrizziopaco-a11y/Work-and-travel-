@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>W&T Finance Tracker v5 — Portsmouth 2026-2027</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="W&T Finance" />
+  <meta name="theme-color" content="#0b0f19" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-soft: #0f1524;
+      --card: #131a2a;
+      --card-hover: #182135;
+      --border: #232f4a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      display: none;
+      width: 248px;
+      background: var(--bg-soft);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      flex-direction: column;
+      z-index: 30;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--emerald-bg); border: 1px solid rgba(16,185,129,0.35);
+      display: flex; align-items: center; justify-content: center; color: var(--emerald);
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-badge { font-size: 10px; padding: 2px 6px; border-radius: 6px; background: var(--emerald-bg); color: var(--emerald); margin-left: 4px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      transition: all 0.15s ease; text-align: left; width: 100%;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .nav-item.active { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16,185,129,0.28); }
+
+    .sidebar-foot { padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+
+    /* Mobile Header */
+    .mob-header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 15, 25, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .main-content {
+      flex: 1; width: 100%; max-width: 1080px; margin: 0 auto;
+      padding: 18px 16px 104px;
+    }
+
+    /* Bottom Nav (Mobile) */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+      background: rgba(15, 21, 36, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    }
+    .bnav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 6px 4px; border-radius: 10px;
+      font-size: 10px; font-weight: 600; color: var(--muted);
+    }
+    .bnav-btn.active { color: var(--emerald); background: var(--emerald-bg); }
+
+    /* FAB */
+    .fab {
+      position: fixed; right: 16px; bottom: 78px; z-index: 40;
+      width: 54px; height: 54px; border-radius: 50%;
+      background: var(--emerald); color: #052e16;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.38);
+      transition: transform 0.15s ease;
+    }
+    .fab:active { transform: scale(0.92); }
+
+    @media (min-width: 768px) {
+      .sidebar { display: flex; }
+      .mob-header, .bottom-nav { display: none; }
+      .main-content { margin-left: 248px; padding: 26px 28px 60px; }
+      .fab { right: 28px; bottom: 28px; }
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeUp 0.18s ease-out; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Typography */
+    .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .page-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .page-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    .card-hero {
+      background: linear-gradient(145deg, #131a2a 0%, #0f2223 100%);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .banner-info {
+      background: var(--blue-bg); border: 1px solid rgba(59,130,246,0.3);
+      border-radius: 12px; padding: 10px 14px; font-size: 12px; color: #dbeafe;
+      display: flex; align-items: flex-start; gap: 8px; margin-bottom: 14px;
+    }
+    .banner-warn {
+      background: var(--red-bg); border: 1px solid rgba(239,68,68,0.45);
+      border-radius: 12px; padding: 12px 14px; font-size: 12px; color: #fecaca;
+      display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px;
+    }
+    .banner-ok {
+      background: var(--emerald-bg); border: 1px solid rgba(16,185,129,0.35);
+      border-radius: 12px; padding: 10px 14px; font-size: 12px; color: #d1fae5;
+      display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .grid-2-lg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    }
+    .grid-2-lg { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    /* KPI & Sub-boxes */
+    .sub-box {
+      background: rgba(11, 15, 25, 0.65); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+    /* Progress Bars */
+    .progress-track { width: 100%; height: 10px; background: #090d16; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Pills & Badges */
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-emerald { background: var(--emerald-bg); color: var(--emerald); }
+    .pill-blue { background: var(--blue-bg); color: var(--blue); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); }
+    .pill-red { background: var(--red-bg); color: var(--red); }
+    .pill-muted { background: rgba(148,163,184,0.12); color: var(--muted); }
+
+    /* Segmented control */
+    .seg-group { display: inline-flex; background: #090d16; border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+    .seg-btn { padding: 6px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; color: var(--muted); transition: all 0.15s; }
+    .seg-btn.active { background: var(--emerald); color: #052e16; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 11px; font-size: 12px; font-weight: 700;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--emerald); color: #052e16; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(59,130,246,0.35); }
+    .btn-ghost { background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--border); }
+    .btn-icon { padding: 7px; border-radius: 8px; color: var(--muted); }
+    .btn-icon:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+    .btn-icon.del:hover { background: var(--red-bg); color: var(--red); }
+
+    /* Inputs */
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .input, .select {
+      width: 100%; background: #090d16; border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; font-size: 13px; color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--emerald); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%;
+      height: 6px; background: #232f4a; border-radius: 999px; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+      border-radius: 50%; background: var(--emerald); border: 2px solid var(--bg); cursor: pointer;
+    }
+
+    /* Lists */
+    .list-group { display: flex; flex-direction: column; }
+    .list-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 0; border-bottom: 1px solid rgba(35, 47, 74, 0.7);
+    }
+    .list-row:last-child { border-bottom: none; }
+    .week-header {
+      background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.22);
+      border-radius: 10px; padding: 8px 12px; margin: 12px 0 6px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700;
+    }
+    .week-header:first-child { margin-top: 0; }
+
+    /* Charts (SVG Native) */
+    .chart-wrap { width: 100%; overflow-x: auto; padding-top: 6px; }
+    .donut-layout { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    @media (min-width: 520px) { .donut-layout { flex-direction: row; align-items: center; } }
+    .legend-list { flex: 1; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    /* Modals */
+    .modal {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(5, 8, 15, 0.82); backdrop-filter: blur(4px);
+      display: none; align-items: flex-end; justify-content: center; padding: 0;
+    }
+    .modal.open { display: flex; }
+    @media (min-width: 640px) { .modal { align-items: center; padding: 16px; } }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0; width: 100%; max-width: 520px;
+      padding: 18px; max-height: 90vh; overflow-y: auto;
+    }
+    @media (min-width: 640px) { .modal-box { border-radius: 18px; } }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 16px; right: 16px; z-index: 80;
+      background: #0f172a; border: 1px solid rgba(16,185,129,0.45);
+      color: var(--text); padding: 10px 14px; border-radius: 12px;
+      font-size: 12px; font-weight: 600; display: none; align-items: center; gap: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    .toast.show { display: flex; }
+
+    /* Code box */
+    pre.code-box {
+      background: #070a12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 11px; color: #6ee7b7; overflow-x: auto;
+      white-space: pre; line-height: 1.5; margin: 10px 0;
+    }
+
+    /* Helpers */
+    .text-emerald { color: var(--emerald); }
+    .text-blue { color: var(--blue); }
+    .text-amber { color: var(--amber); }
+    .text-red { color: var(--red); }
+    .text-muted { color: var(--muted); }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .flex-center { display: flex; align-items: center; gap: 6px; }
+    .mt-1 { margin-top: 6px; }
+    .mt-2 { margin-top: 12px; }
+    .mb-2 { margin-bottom: 12px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR (DESKTOP) ==================== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">W&T Finance <span class="brand-badge">v5</span></div>
+          <div class="brand-sub">Portsmouth, NH • Sáb–Vie</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-nav="dashboard" onclick="switchTab('dashboard')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-item" data-nav="turnos" onclick="switchTab('turnos')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Turnos
+        </button>
+        <button class="nav-item" data-nav="gastos" onclick="switchTab('gastos')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+          Gastos
+        </button>
+        <button class="nav-item" data-nav="deudas" onclick="switchTab('deudas')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>
+          Deudas
+        </button>
+        <button class="nav-item" data-nav="pagas" onclick="switchTab('pagas')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+          Pagas / Sim
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button class="btn btn-blue" onclick="openSyncModal()">Sync Sheets & JSON</button>
+        <button class="btn btn-ghost" onclick="askConfirm('reset', null, '¿Restaurar datos v5?', 'Se cargarán nuevamente tus 3 turnos, 23 gastos y 3 préstamos iniciales.')">Restaurar datos</button>
+      </div>
+    </aside>
+
+    <!-- ==================== MOBILE HEADER ==================== -->
+    <div style="flex:1; display:flex; flex-direction:column; min-width:0;">
+      <header class="mob-header">
+        <div class="flex-center">
+          <div class="brand-icon" style="width:32px;height:32px;border-radius:9px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+          </div>
+          <div>
+            <div class="brand-title">W&T Finance <span class="brand-badge">v5</span></div>
+            <div class="brand-sub">Sáb–Vie • TC <span id="hdr-tc">3.48</span></div>
+          </div>
+        </div>
+        <div class="flex-center">
+          <button class="btn btn-blue" style="padding:6px 10px;font-size:11px;" onclick="openSyncModal()">Sync</button>
+          <button class="btn-icon" title="Restaurar" onclick="askConfirm('reset', null, '¿Restaurar datos v5?', 'Se cargarán nuevamente tus datos iniciales.')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== MAIN CONTENT ==================== -->
+      <main class="main-content">
+
+        <!-- ==================== 1. DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view active">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Dashboard Financiero</h1>
+              <p class="page-sub">Fabrizzio • Visa J-1 • Residence Inn Portsmouth (al 15 Mar 2027)</p>
+            </div>
+            <button class="pill pill-muted" onclick="openSyncModal()" id="sync-pill">● Guardado local</button>
+          </div>
+
+          <div class="banner-info">
+            <span>📅</span>
+            <div><strong>Ciclo Colwen Hotels:</strong> Semana laboral de <strong>Sábado a Viernes</strong>. Pago quincenal con <strong>Housing $190/sem ($380/quinc.)</strong> descontado directo de nómina.</div>
+          </div>
+
+          <!-- META BRUTA $18,000 -->
+          <div class="card card-hero">
+            <div class="flex-between" style="flex-wrap:wrap; margin-bottom:10px;">
+              <div>
+                <div class="text-emerald" style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;">🏆 Meta Bruta: $18,000 USD (Sin descontar gastos)</div>
+                <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                  <span id="g18-accum" style="font-size:28px;font-weight:900;">$406.50</span>
+                  <span class="text-muted" style="font-size:12px;">de $18,000.00 (<strong id="g18-pct" class="text-emerald">2.3%</strong>)</span>
+                </div>
+                <div class="text-muted" style="font-size:12px;">Faltan <strong id="g18-rem" class="text-amber">$17,593.50</strong> brutos</div>
+              </div>
+              <div class="sub-box" style="padding:8px 12px;">
+                <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;">Tiempo al 15 Mar 2027</div>
+                <div style="font-size:14px;font-weight:800;"><span id="g18-days">--</span> días (<span id="g18-weeks" class="text-blue">--</span> sem)</div>
+              </div>
+            </div>
+
+            <div class="progress-track" style="height:12px;margin-bottom:14px;">
+              <div id="g18-bar" class="progress-fill" style="width:2.3%;background:linear-gradient(90deg,#10b981,#3b82f6);"></div>
+            </div>
+
+            <div class="grid-3">
+              <div class="sub-box">
+                <div class="kpi-label" style="margin-bottom:8px;">Días trabajados / sem</div>
+                <div class="seg-group" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);">
+                  <button class="seg-btn active" data-dpw="5" onclick="setDaysPerWeek(5)">5 días</button>
+                  <button class="seg-btn" data-dpw="6" onclick="setDaysPerWeek(6)">6 días</button>
+                  <button class="seg-btn" data-dpw="7" onclick="setDaysPerWeek(7)">7 cal.</button>
+                </div>
+              </div>
+              <div class="sub-box" style="border-color:rgba(245,158,11,0.35);">
+                <div class="kpi-label">Mínimo Diario Requerido</div>
+                <div id="g18-min-day" class="kpi-val text-amber">$300.38</div>
+                <div id="g18-min-day-sub" class="kpi-sub">Trabajando 5 días/sem</div>
+              </div>
+              <div class="sub-box" style="border-color:rgba(59,130,246,0.35);">
+                <div class="kpi-label">Bruto Semanal Requerido</div>
+                <div id="g18-min-week" class="kpi-val text-blue">$1,501.88</div>
+                <div class="kpi-sub">Sin fallar ninguna semana</div>
+              </div>
+            </div>
+
+            <div class="sub-box mt-2">
+              <div class="flex-between mb-2" style="flex-wrap:wrap;">
+                <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted);">⏱️ ¿Cuántas semanas necesitarías según ritmo?</span>
+                <span class="text-blue" style="font-size:11px;font-weight:700;">Te quedan <span id="g18-wk-ref">11.7</span> sem</span>
+              </div>
+              <div id="g18-scenarios" class="grid-4"></div>
+            </div>
+          </div>
+
+          <!-- 3 METAS NETAS -->
+          <div class="card">
+            <div class="flex-between mb-2" style="flex-wrap:wrap;">
+              <div class="card-title">🎯 3 Metas Netas (Efectivo libre)</div>
+              <span class="text-muted" style="font-size:12px;">Avance neto est.: <strong id="dash-avance" class="text-emerald">$0.00</strong></span>
+            </div>
+            <div class="grid-3">
+              <div class="sub-box">
+                <div class="flex-between" style="font-size:12px;"><span>1. Deuda Familiar</span><strong id="m1-pct" class="text-amber">0%</strong></div>
+                <div id="m1-val" style="font-size:14px;font-weight:800;margin:4px 0;" class="text-amber">$2,586.21</div>
+                <div class="progress-track"><div id="m1-bar" class="progress-fill" style="width:0%;background:var(--amber);"></div></div>
+                <div class="kpi-sub">S/ 9,000 @ TC actual</div>
+              </div>
+              <div class="sub-box">
+                <div class="flex-between" style="font-size:12px;"><span>2. Capital Propio</span><strong id="m2-pct" class="text-emerald">0%</strong></div>
+                <div style="font-size:14px;font-weight:800;margin:4px 0;" class="text-emerald">$1,000.00</div>
+                <div class="progress-track"><div id="m2-bar" class="progress-fill" style="width:0%;background:var(--emerald);"></div></div>
+                <div class="kpi-sub">Acumulado: <span id="m2-cum">$3,586.21</span></div>
+              </div>
+              <div class="sub-box">
+                <div class="flex-between" style="font-size:12px;"><span>3. Fondo W&T 27–28</span><strong id="m3-pct" class="text-blue">0%</strong></div>
+                <div style="font-size:14px;font-weight:800;margin:4px 0;" class="text-blue">$4,000.00</div>
+                <div class="progress-track"><div id="m3-bar" class="progress-fill" style="width:0%;background:var(--blue);"></div></div>
+                <div class="kpi-sub">Acumulado: <span id="m3-cum">$7,586.21</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 KPIs RÁPIDOS -->
+          <div class="grid-4" style="margin-bottom:14px;">
+            <div class="card" style="margin:0;">
+              <div class="kpi-label">Bruto Acumulado</div>
+              <div id="kpi-bruto" class="kpi-val text-emerald">$406.50</div>
+              <div class="kpi-sub">Salarios + Tips</div>
+            </div>
+            <div class="card" style="margin:0;">
+              <div class="kpi-label">Caja Local EEUU</div>
+              <div id="kpi-local" class="kpi-val">-$102.70</div>
+              <div class="kpi-sub">Sin Pre-Viaje</div>
+            </div>
+            <div class="card" style="margin:0;">
+              <div class="kpi-label">ROI Global</div>
+              <div id="kpi-roi" class="kpi-val text-red">-$3,503.34</div>
+              <div class="kpi-sub">Incl. $3,400.64 Pre-Viaje</div>
+            </div>
+            <div class="card" style="margin:0;">
+              <div class="kpi-label">Horas (Sáb–Vie)</div>
+              <div id="kpi-hours" class="kpi-val text-blue">22.58 h</div>
+              <div id="kpi-hours-sub" class="kpi-sub">Semana actual</div>
+            </div>
+          </div>
+
+          <!-- GRÁFICOS NATIVOS SVG -->
+          <div class="grid-2-lg">
+            <div class="card" style="margin:0;">
+              <div class="flex-between mb-2">
+                <div>
+                  <div class="card-title">📊 Bruto por Semana (Sáb–Vie)</div>
+                  <div class="kpi-sub">Barras vs línea punteada de meta semanal</div>
+                </div>
+              </div>
+              <div id="svg-weekly-chart" class="chart-wrap"></div>
+            </div>
+
+            <div class="card" style="margin:0;">
+              <div class="flex-between mb-2" style="flex-wrap:wrap;">
+                <div>
+                  <div class="card-title">🍩 Gastos por Categoría</div>
+                  <div class="kpi-sub">Total mostrado: <strong id="donut-total" class="text-red">$0.00</strong></div>
+                </div>
+                <label class="flex-center" style="font-size:11px;color:var(--muted);cursor:pointer;">
+                  <input type="checkbox" id="toggle-previaje" onchange="renderDashboard()" /> Incluir Pre-Viaje
+                </label>
+              </div>
+              <div id="svg-donut-chart" class="donut-layout"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. TURNOS ==================== -->
+        <section id="view-turnos" class="view">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Registro de Turnos</h1>
+              <p class="page-sub">Agrupado por semana laboral Sáb–Vie • Mín. diario: <strong id="turnos-min-lbl" class="text-amber">$300.38</strong></p>
+            </div>
+            <button class="btn btn-primary" onclick="openQuickModal('turno')">+ Nuevo Turno</button>
+          </div>
+          <div class="card">
+            <div class="flex-between mb-2">
+              <span class="card-title">Historial por Semana</span>
+              <span id="turnos-tot-badge" class="pill pill-emerald">0.00 h • $0.00</span>
+            </div>
+            <div id="turnos-list"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. GASTOS ==================== -->
+        <section id="view-gastos" class="view">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Control de Gastos</h1>
+              <p class="page-sub">Operativos EEUU ($90.70 + $12 bus) y Pre-Viaje ($3,400.64 @ 3.40)</p>
+            </div>
+            <button class="btn btn-danger" onclick="openQuickModal('gasto')">+ Nuevo Gasto</button>
+          </div>
+          <div class="card">
+            <div class="grid-2 mb-2">
+              <input type="text" id="gastos-search" class="input" placeholder="Buscar gasto..." oninput="renderGastos()" />
+              <select id="gastos-cat-filter" class="select" onchange="renderGastos()">
+                <option value="all">Todas las categorías</option>
+                <option value="operativo">Solo Operativos EEUU</option>
+                <option value="Pre-Viaje / Programa">Solo Pre-Viaje / Programa</option>
+                <option value="Comida">Comida</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Vivienda">Vivienda</option>
+                <option value="Ocio">Ocio</option>
+                <option value="Telecomunicaciones">Telecomunicaciones</option>
+                <option value="Suscripciones">Suscripciones</option>
+                <option value="Otros">Otros</option>
+              </select>
+            </div>
+            <div class="flex-between mb-2" style="padding-bottom:8px;border-bottom:1px solid var(--border);">
+              <span id="gastos-count" class="text-muted" style="font-size:12px;">0 movimientos</span>
+              <strong id="gastos-total" class="text-red" style="font-size:15px;">$0.00</strong>
+            </div>
+            <div id="gastos-list" class="list-group"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. DEUDAS ==================== -->
+        <section id="view-deudas" class="view">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Deudas Familiares</h1>
+              <p class="page-sub">Devuelves S/ 9,000 en Soles. El TC actual define cuántos USD necesitas.</p>
+            </div>
+            <div class="sub-box flex-center" style="padding:6px 10px;">
+              <span style="font-size:11px;color:var(--muted);">TC Actual:</span>
+              <input type="number" id="input-tc" step="0.01" min="2.50" max="5.00" value="3.48" onchange="updateTC(this.value)" style="width:62px;background:#090d16;border:1px solid var(--emerald);border-radius:7px;padding:4px;text-align:center;font-size:12px;font-weight:800;color:var(--emerald);" />
+            </div>
+          </div>
+
+          <div id="tc-banner" class="banner-ok"></div>
+          <div id="deudas-list" class="grid-3"></div>
+        </section>
+
+        <!-- ==================== 5. PAGAS & SIMULADOR ==================== -->
+        <section id="view-pagas" class="view">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Pagas & Simulador Realista</h1>
+              <p class="page-sub">Hotel sin OT ($18/h max 40h) + 2do Trabajo con tips + Extras</p>
+            </div>
+          </div>
+
+          <!-- Simulador 5 Sliders -->
+          <div class="card">
+            <div class="card-title mb-2">✨ Simulador al 15 de Marzo 2027</div>
+            <div class="grid-2" style="margin-bottom:12px;">
+              <div class="sub-box">
+                <div class="flex-between" style="font-size:11px;margin-bottom:6px;"><span class="text-muted">Horas/sem Hotel ($18/h)</span><strong id="sv-h1" class="text-emerald">35 h</strong></div>
+                <input type="range" id="s-h1" min="20" max="40" step="1" value="35" oninput="updateSim()" />
+              </div>
+              <div class="sub-box">
+                <div class="flex-between" style="font-size:11px;margin-bottom:6px;"><span class="text-muted">Horas/sem 2do Trabajo</span><strong id="sv-h2" class="text-blue">25 h</strong></div>
+                <input type="range" id="s-h2" min="0" max="35" step="1" value="25" oninput="updateSim()" />
+              </div>
+              <div class="sub-box">
+                <div class="flex-between" style="font-size:11px;margin-bottom:6px;"><span class="text-muted">Tarifa+Tips 2do Trabajo</span><strong id="sv-r2" class="text-blue">$25/h</strong></div>
+                <input type="range" id="s-r2" min="15" max="40" step="1" value="25" oninput="updateSim()" />
+              </div>
+              <div class="sub-box">
+                <div class="flex-between" style="font-size:11px;margin-bottom:6px;"><span class="text-muted">Extra/sem (proy/nieve/rev)</span><strong id="sv-ex" class="text-amber">$250</strong></div>
+                <input type="range" id="s-ex" min="0" max="600" step="25" value="250" oninput="updateSim()" />
+              </div>
+            </div>
+            <div class="sub-box mb-2">
+              <div class="flex-between" style="font-size:11px;margin-bottom:6px;"><span class="text-muted">Gastos semanales EEUU (comida, bus, ocio)</span><strong id="sv-sp" class="text-red">$100</strong></div>
+              <input type="range" id="s-sp" min="40" max="250" step="5" value="100" oninput="updateSim()" />
+            </div>
+
+            <div class="grid-3">
+              <div class="sub-box">
+                <div class="kpi-label">Bruto Total Proyectado</div>
+                <div id="sim-gross" class="kpi-val text-blue">$18,036</div>
+                <div id="sim-gross-sub" class="kpi-sub">vs Meta $18,000</div>
+              </div>
+              <div class="sub-box">
+                <div class="kpi-label">Neto Libre en Mano</div>
+                <div id="sim-net" class="kpi-val">$12,500</div>
+                <div class="kpi-sub">Tras Fed 10%, Housing y vida</div>
+              </div>
+              <div class="sub-box" style="border-color:rgba(16,185,129,0.35);">
+                <div class="kpi-label">Extra Tras 3 Metas</div>
+                <div id="sim-extra" class="kpi-val text-emerald">+$4,914</div>
+                <div class="kpi-sub">Tras Deuda + $1k + $4k</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Registro de Cheques -->
+          <div class="card">
+            <div class="flex-between mb-2">
+              <div class="card-title" id="paga-form-title">💵 Registrar Cheque Quincenal</div>
+              <button id="btn-cancel-paga" class="hidden text-muted" style="font-size:12px;" onclick="cancelEditPaga()">Cancelar</button>
+            </div>
+
+            <div id="fica-alert" class="banner-warn hidden">
+              <span>⚠️</span>
+              <div><strong>ALERTA VISA J-1:</strong> Estás exento de FICA (Social Security / Medicare 7.65%). Si te descontaron FICA, reclama la devolución a RRHH de Colwen Hotels.</div>
+            </div>
+
+            <form id="form-paga">
+              <input type="hidden" id="p-id" />
+              <div class="grid-3">
+                <div class="field"><label>Fecha de Pago</label><input type="date" id="p-fecha" class="input" required /></div>
+                <div class="field"><label>Pago Bruto ($)</label><input type="number" id="p-bruto" step="0.01" class="input" placeholder="1440.00" required /></div>
+                <div class="field"><label>Federal Tax (~10%)</label><input type="number" id="p-fed" step="0.01" class="input" value="0" required /></div>
+                <div class="field"><label>Housing ($380/quinc)</label><input type="number" id="p-housing" step="0.01" class="input" value="380.00" required /></div>
+                <div class="field"><label>FICA (Debe ser $0)</label><input type="number" id="p-fica" step="0.01" class="input" value="0.00" oninput="checkFica()" required /></div>
+                <div class="field"><label>Neto Depositado ($)</label><input type="number" id="p-neto" step="0.01" class="input" placeholder="916.00" required /></div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Guardar Cheque</button>
+            </form>
+
+            <div id="pagas-list" class="list-group mt-2"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== FAB "+" ==================== -->
+  <button class="fab" title="Registro rápido" onclick="openQuickModal('turno')">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <!-- ==================== BOTTOM NAV (MOBILE) ==================== -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-nav="dashboard" onclick="switchTab('dashboard')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      Dashboard
+    </button>
+    <button class="bnav-btn" data-nav="turnos" onclick="switchTab('turnos')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Turnos
+    </button>
+    <button class="bnav-btn" data-nav="gastos" onclick="switchTab('gastos')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg>
+      Gastos
+    </button>
+    <button class="bnav-btn" data-nav="deudas" onclick="switchTab('deudas')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/></svg>
+      Deudas
+    </button>
+    <button class="bnav-btn" data-nav="pagas" onclick="switchTab('pagas')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+      Pagas
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL QUICK ADD / EDIT ==================== -->
+  <div id="quick-modal" class="modal" onclick="if(event.target===this) closeModal('quick-modal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="seg-group">
+          <button id="qm-btn-turno" class="seg-btn active" onclick="setQuickMode('turno')">Turno</button>
+          <button id="qm-btn-gasto" class="seg-btn" onclick="setQuickMode('gasto')">Gasto</button>
+        </div>
+        <button class="btn-icon" onclick="closeModal('quick-modal')">✕</button>
+      </div>
+
+      <form id="form-turno">
+        <input type="hidden" id="t-id" />
+        <div class="grid-2">
+          <div class="field"><label>Fecha</label><input type="date" id="t-fecha" class="input" required /></div>
+          <div class="field"><label>Break (min)</label><input type="number" id="t-break" class="input" value="30" min="0" max="120" required /></div>
+          <div class="field"><label>Hora Inicio</label><input type="time" id="t-inicio" class="input" value="09:00" required /></div>
+          <div class="field"><label>Hora Fin</label><input type="time" id="t-fin" class="input" value="17:00" required /></div>
+          <div class="field"><label>Tips ($)</label><input type="number" id="t-tips" class="input" value="0" step="0.01" min="0" /></div>
+          <div class="field"><label>Bus Trabajo ($)</label><input type="number" id="t-bus" class="input" value="4" step="0.50" min="0" /></div>
+        </div>
+        <div class="field"><label>Notas</label><input type="text" id="t-notas" class="input" placeholder="Opcional" /></div>
+        <div class="sub-box flex-between mb-2" style="font-size:12px;">
+          <span>Reales: <strong id="prev-h">7.50 h</strong></span>
+          <span>Bruto: <strong id="prev-b" class="text-emerald">$135.00</strong></span>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Guardar Turno</button>
+      </form>
+
+      <form id="form-gasto" class="hidden">
+        <input type="hidden" id="g-id" />
+        <div class="grid-2">
+          <div class="field"><label>Fecha</label><input type="date" id="g-fecha" class="input" required /></div>
+          <div class="field"><label>Monto (USD)</label><input type="number" id="g-monto" class="input" step="0.01" min="0.01" required placeholder="0.00" /></div>
+        </div>
+        <div class="field"><label>Descripción</label><input type="text" id="g-desc" class="input" required placeholder="Ej. Walmart comida" /></div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Categoría</label>
+            <select id="g-cat" class="select">
+              <option value="Comida">Comida</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Vivienda">Vivienda</option>
+              <option value="Ocio">Ocio</option>
+              <option value="Telecomunicaciones">Telecomunicaciones</option>
+              <option value="Suscripciones">Suscripciones</option>
+              <option value="Pre-Viaje / Programa">Pre-Viaje / Programa</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Método</label>
+            <select id="g-metodo" class="select">
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Notas</label><input type="text" id="g-notas" class="input" placeholder="Opcional" /></div>
+        <button type="submit" class="btn btn-danger" style="width:100%;padding:11px;">Guardar Gasto</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ABONO DEUDA ==================== -->
+  <div id="abono-modal" class="modal" onclick="if(event.target===this) closeModal('abono-modal')">
+    <div class="modal-box" style="max-width:380px;">
+      <div class="modal-head">
+        <strong id="abono-title">Registrar Abono</strong>
+        <button class="btn-icon" onclick="closeModal('abono-modal')">✕</button>
+      </div>
+      <form id="form-abono">
+        <input type="hidden" id="abono-id" />
+        <div class="grid-2">
+          <div class="field"><label>Monto</label><input type="number" id="abono-monto" class="input" step="0.01" min="0.01" required placeholder="100.00" /></div>
+          <div class="field">
+            <label>Moneda</label>
+            <select id="abono-moneda" class="select">
+              <option value="USD">USD ($)</option>
+              <option value="PEN">PEN (S/)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex-between">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Sumar Abono</button>
+          <button type="button" class="btn btn-ghost" onclick="resetAbono()">Poner en $0</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SYNC SHEETS & JSON ==================== -->
+  <div id="sync-modal" class="modal" onclick="if(event.target===this) closeModal('sync-modal')">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="modal-head">
+        <strong>🔗 Sync Google Sheets & Respaldo JSON</strong>
+        <button class="btn-icon" onclick="closeModal('sync-modal')">✕</button>
+      </div>
+      <div class="field">
+        <label>URL Web App (Google Apps Script)</label>
+        <div class="flex-center">
+          <input type="url" id="sheets-url" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button class="btn btn-primary" onclick="saveSheetsUrl()">Guardar</button>
+        </div>
+      </div>
+      <div class="flex-center" style="flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn btn-ghost" onclick="exportJSON()">⬇ Exportar JSON</button>
+        <label class="btn btn-ghost" style="cursor:pointer;">⬆ Importar JSON<input type="file" accept=".json" onchange="importJSON(event)" class="hidden" /></label>
+        <button class="btn btn-blue" onclick="copyScript()">📋 Copiar Apps Script v3</button>
+      </div>
+      <pre id="apps-script-code" class="code-box">// Google Apps Script v3 — Semana Sáb–Vie con WEEKNUM(..., 16)
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var d = JSON.parse(e.postData.contents);
+  if (d.type === 'turno') {
+    var sh = ss.getSheetByName('Registro_Diario');
+    var r = sh.getLastRow() + 1;
+    sh.appendRow([d.fecha, '', '=WEEKNUM(A'+r+',16)', d.inicio, d.fin, d.breakMin, d.totalH, d.realH, d.realH, 0, 18, 27, d.bruto, d.tips, d.totalDay, d.bus, d.notas]);
+  } else if (d.type === 'gasto') {
+    ss.getSheetByName('Gastos').appendRow([d.fecha, '', d.descripcion, d.categoria, d.metodo, d.monto, d.notas]);
+  } else if (d.type === 'paga') {
+    ss.getSheetByName('Dias_de_Paga').appendRow([d.fecha, '', '', '', d.bruto, '', d.fed, 0, d.fica, d.housing, d.neto, '', '']);
+  } else if (d.type === 'deuda') {
+    var shD = ss.getSheetByName('Deudas_Familiares') || ss.insertSheet('Deudas_Familiares');
+    shD.appendRow([new Date(), d.acreedor, d.montoPEN, d.abonadoUSD, d.tc]);
+  }
+  return ContentService.createTextOutput(JSON.stringify({status:'ok'})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CONFIRMACIÓN ==================== -->
+  <div id="confirm-modal" class="modal" onclick="if(event.target===this) closeModal('confirm-modal')">
+    <div class="modal-box" style="max-width:360px;">
+      <strong id="c-title" style="display:block;margin-bottom:6px;">¿Confirmar?</strong>
+      <p id="c-desc" class="text-muted" style="font-size:12px;margin-bottom:14px;"></p>
+      <div class="flex-between" style="justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeModal('confirm-modal')">Cancelar</button>
+        <button class="btn btn-danger" onclick="runConfirm()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="toast"><span>✓</span><span id="toast-msg">Listo</span></div>
+
+  <script>
+    // ==================== SAFE STORAGE (CON FALLBACK EN MEMORIA) ====================
+    const _memStore = {};
+    const SafeStore = {
+      get(k) {
+        try { return window.localStorage.getItem(k); }
+        catch (e) { return _memStore[k] || null; }
+      },
+      set(k, v) {
+        try { window.localStorage.setItem(k, v); }
+        catch (e) { _memStore[k] = v; }
+      },
+      remove(k) {
+        try { window.localStorage.removeItem(k); }
+        catch (e) { delete _memStore[k]; }
+      }
+    };
+
+    const CONFIG = {
+      endDate: '2027-03-15',
+      grossGoal: 18000,
+      baseRate: 18,
+      housingWeekly: 190,
+      fedTaxRate: 0.10,
+      capitalPropio: 1000,
+      nextYearGoal: 4000,
+      historicalTC: 3.40
+    };
+
+    const STORE_KEY = 'wt_finance_v5_data';
+    const URL_KEY = 'wt_finance_v5_url';
+
+    const INITIAL_DATA = {
+      tc: 3.48,
+      daysPerWeek: 5,
+      turnos: [
+        { id: 't1', fecha: '2026-12-18', inicio: '09:00', fin: '17:15', breakMin: 30, tips: 0, bus: 4, notas: 'Primer día (Viernes)' },
+        { id: 't2', fecha: '2026-12-19', inicio: '09:00', fin: '16:45', breakMin: 30, tips: 0, bus: 4, notas: 'Sábado' },
+        { id: 't3', fecha: '2026-12-20', inicio: '09:00', fin: '17:05', breakMin: 30, tips: 0, bus: 4, notas: 'Domingo' }
+      ],
+      deudas: [
+        { id: 'd1', acreedor: 'Tía (Préstamo 1)', detalle: '24 Jul 2026 • BCP', montoPEN: 3000, abonadoUSD: 0 },
+        { id: 'd2', acreedor: 'Tía (Préstamo 2)', detalle: '30 Jul 2026 • BCP', montoPEN: 2000, abonadoUSD: 0 },
+        { id: 'd3', acreedor: 'Mamá', detalle: '01 Ago 2026 • BCP', montoPEN: 4000, abonadoUSD: 0 }
+      ],
+      gastos: [
+        // 14 Pre-Viaje ($3,400.64)
+        { id: 'p1', fecha: '2026-07-14', descripcion: 'Entrevista Inglés ACE (S/ 160)', categoria: 'Pre-Viaje / Programa', metodo: 'Transferencia', monto: 47.06, notas: 'TC 3.40' },
+        { id: 'p2', fecha: '2026-07-27', descripcion: 'Programa W&T ACE 1ra+2da cuota', categoria: 'Pre-Viaje / Programa', metodo: 'Transferencia', monto: 1000.00, notas: 'Capital propio' },
+        { id: 'p3', fecha: '2026-08-01', descripcion: 'Programa W&T ACE última cuota (neto)', categoria: 'Pre-Viaje / Programa', metodo: 'Transferencia', monto: 2000.00, notas: 'Neto tras reembolso $185' },
+        { id: 'p4', fecha: '2026-10-22', descripcion: 'Cita Consular / Embajada', categoria: 'Pre-Viaje / Programa', metodo: 'Transferencia', monto: 185.00, notas: '' },
+        { id: 'p5', fecha: '2026-11-17', descripcion: 'Pago SEVIS', categoria: 'Pre-Viaje / Programa', metodo: 'Tarjeta', monto: 40.00, notas: '' },
+        { id: 'p6', fecha: '2026-11-21', descripcion: 'Pantalones y zapatillas trabajo (S/ 175)', categoria: 'Pre-Viaje / Programa', metodo: 'Efectivo', monto: 51.47, notas: 'TC 3.40' },
+        { id: 'p7', fecha: '2026-11-30', descripcion: 'Vuelo Delta ATL-BOS (Fee myIDTravel)', categoria: 'Pre-Viaje / Programa', metodo: 'Tarjeta', monto: 2.05, notas: '' },
+        { id: 'p8', fecha: '2026-12-06', descripcion: 'Pasaje local trámites (S/ 3.80)', categoria: 'Pre-Viaje / Programa', metodo: 'Efectivo', monto: 1.12, notas: 'TC 3.40' },
+        { id: 'p9', fecha: '2026-12-07', descripcion: 'Pasaje local trámites (S/ 16.00)', categoria: 'Pre-Viaje / Programa', metodo: 'Efectivo', monto: 4.71, notas: 'TC 3.40' },
+        { id: 'p10', fecha: '2026-12-10', descripcion: 'Otro pasaje local trámites (S/ 32.80)', categoria: 'Pre-Viaje / Programa', metodo: 'Efectivo', monto: 9.65, notas: 'TC 3.40' },
+        { id: 'p11', fecha: '2026-12-15', descripcion: 'Bus C&J Boston->Portsmouth', categoria: 'Pre-Viaje / Programa', metodo: 'Tarjeta', monto: 28.00, notas: '' },
+        { id: 'p12', fecha: '2026-12-16', descripcion: 'Taxi aeropuerto #1 (S/ 32.40)', categoria: 'Pre-Viaje / Programa', metodo: 'Efectivo', monto: 9.53, notas: 'TC 3.40' },
+        { id: 'p13', fecha: '2026-12-16', descripcion: 'Taxi aeropuerto #2 (S/ 35.00)', categoria: 'Pre-Viaje / Programa', metodo: 'Efectivo', monto: 10.29, notas: 'TC 3.40' },
+        { id: 'p14', fecha: '2026-12-16', descripcion: 'Taxi aeropuerto #3 (S/ 40.00)', categoria: 'Pre-Viaje / Programa', metodo: 'Efectivo', monto: 11.76, notas: 'TC 3.40' },
+        // 9 Operativos EEUU ($90.70)
+        { id: 'o1', fecha: '2026-12-11', descripcion: 'Spotify', categoria: 'Suscripciones', metodo: 'Tarjeta', monto: 3.50, notas: '' },
+        { id: 'o2', fecha: '2026-12-15', descripcion: 'Tello US eSIM', categoria: 'Telecomunicaciones', metodo: 'Tarjeta', monto: 16.49, notas: 'Mensual' },
+        { id: 'o3', fecha: '2026-12-16', descripcion: 'Starbucks Callao', categoria: 'Comida', metodo: 'Tarjeta', monto: 6.91, notas: '' },
+        { id: 'o4', fecha: '2026-12-17', descripcion: 'Walmart Tacho basura', categoria: 'Vivienda', metodo: 'Tarjeta', monto: 5.74, notas: '50% compañero ($2.87)' },
+        { id: 'o5', fecha: '2026-12-17', descripcion: 'Walmart Consumibles', categoria: 'Comida', metodo: 'Tarjeta', monto: 25.54, notas: '' },
+        { id: 'o6', fecha: '2026-12-17', descripcion: "Dunkin' Boston", categoria: 'Comida', metodo: 'Tarjeta', monto: 11.70, notas: '' },
+        { id: 'o7', fecha: '2026-12-17', descripcion: "Dunkin' Portsmouth", categoria: 'Comida', metodo: 'Tarjeta', monto: 1.83, notas: '' },
+        { id: 'o8', fecha: '2026-12-20', descripcion: 'Walmart 2 aguas y café', categoria: 'Comida', metodo: 'Tarjeta', monto: 15.77, notas: '' },
+        { id: 'o9', fecha: '2026-12-20', descripcion: 'Walmart Cerveza Blue Moon', categoria: 'Ocio', metodo: 'Tarjeta', monto: 3.22, notas: '' }
+      ],
+      pagas: []
+    };
+
+    let state = loadState();
+    let confirmAction = null;
+
+    function loadState() {
+      try {
+        const raw = SafeStore.get(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+    function saveState() { SafeStore.set(STORE_KEY, JSON.stringify(state)); }
+
+    const $ = id => document.getElementById(id);
+    const fmtUSD = n => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtPEN = n => 'S/ ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function toast(msg) {
+      $('toast-msg').textContent = msg;
+      $('toast').classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => $('toast').classList.remove('show'), 2400);
+    }
+
+    // Semana Sábado a Viernes
+    function getSatWeekKey(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const diff = (dt.getDay() + 1) % 7; // Sáb=0, Dom=1 ... Vie=6
+      dt.setDate(dt.getDate() - diff);
+      return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    }
+
+    function fmtWeekLabel(satStr) {
+      const mo = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      const [y, m, d] = satStr.split('-').map(Number);
+      const s = new Date(y, m - 1, d);
+      const f = new Date(y, m - 1, d + 6);
+      return `Sáb ${s.getDate()} ${mo[s.getMonth()]} – Vie ${f.getDate()} ${mo[f.getMonth()]}`;
+    }
+
+    function calcHours(ini, fin, brk) {
+      const [h1, m1] = ini.split(':').map(Number);
+      const [h2, m2] = fin.split(':').map(Number);
+      let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+      if (diff < 0) diff += 1440;
+      const totalH = diff / 60;
+      const realH = Math.max(0, totalH - (Number(brk) || 0) / 60);
+      return { totalH, realH };
+    }
+
+    function getEnrichedTurnos() {
+      return [...state.turnos]
+        .sort((a, b) => a.fecha.localeCompare(b.fecha))
+        .map(t => {
+          const { totalH, realH } = calcHours(t.inicio, t.fin, t.breakMin);
+          const bruto = realH * CONFIG.baseRate;
+          const totalDay = bruto + Number(t.tips || 0);
+          return { ...t, wk: getSatWeekKey(t.fecha), totalH, realH, bruto, totalDay };
+        });
+    }
+
+    function getGoalMetrics(turnos) {
+      const gross = turnos.reduce((s, t) => s + t.totalDay, 0);
+      const rem = Math.max(0, CONFIG.grossGoal - gross);
+      const pct = Math.min(100, (gross / CONFIG.grossGoal) * 100);
+      const daysLeft = Math.max(1, Math.ceil((new Date(CONFIG.endDate + 'T23:59:59') - new Date()) / 86400000));
+      const weeksLeft = daysLeft / 7;
+      const dpw = Number(state.daysPerWeek) || 5;
+      const weeklyReq = rem / weeksLeft;
+      const dailyReq = rem / (weeksLeft * dpw);
+      const avgDay = turnos.length ? gross / turnos.length : 0;
+      return { gross, rem, pct, daysLeft, weeksLeft, dpw, weeklyReq, dailyReq, avgDay };
+    }
+
+    // ==================== NAVEGACIÓN ====================
+    function switchTab(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      $('view-' + id).classList.add('active');
+      document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === id));
+      if (id === 'dashboard') renderDashboard();
+      if (id === 'pagas') updateSim();
+      window.scrollTo(0, 0);
+    }
+
+    function setDaysPerWeek(n) {
+      state.daysPerWeek = n;
+      saveState();
+      renderDashboard();
+      renderTurnos();
+    }
+
+    // ==================== RENDER DASHBOARD ====================
+    function renderDashboard() {
+      const tc = Number(state.tc) || 3.48;
+      const turnos = getEnrichedTurnos();
+      const g = getGoalMetrics(turnos);
+
+      $('hdr-tc').textContent = tc.toFixed(2);
+      document.querySelectorAll('[data-dpw]').forEach(b => b.classList.toggle('active', Number(b.dataset.dpw) === g.dpw));
+
+      $('g18-accum').textContent = fmtUSD(g.gross);
+      $('g18-pct').textContent = g.pct.toFixed(1) + '%';
+      $('g18-rem').textContent = fmtUSD(g.rem);
+      $('g18-days').textContent = g.daysLeft;
+      $('g18-weeks').textContent = g.weeksLeft.toFixed(1);
+      $('g18-wk-ref').textContent = g.weeksLeft.toFixed(1);
+      $('g18-bar').style.width = g.pct.toFixed(2) + '%';
+      $('g18-min-day').textContent = fmtUSD(g.dailyReq);
+      $('g18-min-day-sub').textContent = g.dpw === 7 ? 'Todos los días calendario' : `Trabajando ${g.dpw} días/sem`;
+      $('g18-min-week').textContent = fmtUSD(g.weeklyReq);
+
+      const scenarios = [
+        { lbl: `Ritmo actual (${g.dpw}d)`, wk: g.avgDay * g.dpw },
+        { lbl: '40h/sem Hotel', wk: 720 },
+        { lbl: 'Combo 35h+25h+$250', wk: 1505 },
+        { lbl: 'Meta Requerida', wk: g.weeklyReq }
+      ];
+      $('g18-scenarios').innerHTML = scenarios.map(s => {
+        const wks = s.wk > 0 ? g.rem / s.wk : Infinity;
+        const ok = wks <= g.weeksLeft + 0.05;
+        return `<div class="sub-box" style="border-color:${ok ? 'rgba(16,185,129,0.4)' : 'var(--border)'};">
+          <div style="font-size:10px;color:var(--muted);">${s.lbl}</div>
+          <div style="font-size:15px;font-weight:800;margin-top:2px;" class="${ok ? 'text-emerald' : 'text-amber'}">${isFinite(wks) ? wks.toFixed(1)+' sem' : '--'}</div>
+          <div style="font-size:10px;color:var(--dim);">${fmtUSD(s.wk)}/sem</div>
+        </div>`;
+      }).join('');
+
+      // Totales financieros
+      const totalH = turnos.reduce((s, t) => s + t.realH, 0);
+      const totalBruto = turnos.reduce((s, t) => s + t.bruto, 0);
+      const totalTips = turnos.reduce((s, t) => s + Number(t.tips || 0), 0);
+      const totalBus = turnos.reduce((s, t) => s + Number(t.bus || 0), 0);
+      const opGastos = state.gastos.filter(x => x.categoria !== 'Pre-Viaje / Programa').reduce((s, x) => s + Number(x.monto), 0);
+      const preGastos = state.gastos.filter(x => x.categoria === 'Pre-Viaje / Programa').reduce((s, x) => s + Number(x.monto), 0);
+      const totalDep = state.pagas.reduce((s, p) => s + Number(p.neto), 0);
+
+      const cajaLocal = (totalDep + totalTips) - (opGastos + totalBus);
+      const roiGlobal = cajaLocal - preGastos;
+      const curWk = turnos.length ? turnos[turnos.length - 1].wk : getSatWeekKey(new Date().toISOString().slice(0,10));
+      const wkHours = turnos.filter(t => t.wk === curWk).reduce((s, t) => s + t.realH, 0);
+
+      $('kpi-bruto').textContent = fmtUSD(g.gross);
+      $('kpi-local').textContent = fmtUSD(cajaLocal);
+      $('kpi-local').className = 'kpi-val ' + (cajaLocal >= 0 ? 'text-emerald' : '');
+      $('kpi-roi').textContent = fmtUSD(roiGlobal);
+      $('kpi-roi').className = 'kpi-val ' + (roiGlobal >= 0 ? 'text-emerald' : 'text-red');
+      $('kpi-hours').textContent = totalH.toFixed(2) + ' h';
+      $('kpi-hours-sub').textContent = `${fmtWeekLabel(curWk)}: ${wkHours.toFixed(2)}h`;
+
+      // 3 Metas Netas
+      const deudaPEN = state.deudas.reduce((s, d) => s + Number(d.montoPEN), 0);
+      const m1 = deudaPEN / tc;
+      const m2 = m1 + CONFIG.capitalPropio;
+      const m3 = m2 + CONFIG.nextYearGoal;
+      const avance = Math.max(totalDep, totalBruto * (1 - CONFIG.fedTaxRate)) + totalTips;
+
+      $('dash-avance').textContent = fmtUSD(avance);
+      $('m1-val').textContent = fmtUSD(m1);
+      $('m1-pct').textContent = Math.min(100, (avance / m1) * 100).toFixed(1) + '%';
+      $('m1-bar').style.width = Math.min(100, (avance / m1) * 100).toFixed(1) + '%';
+      $('m2-cum').textContent = fmtUSD(m2);
+      $('m2-pct').textContent = Math.min(100, (avance / m2) * 100).toFixed(1) + '%';
+      $('m2-bar').style.width = Math.min(100, (avance / m2) * 100).toFixed(1) + '%';
+      $('m3-cum').textContent = fmtUSD(m3);
+      $('m3-pct').textContent = Math.min(100, (avance / m3) * 100).toFixed(1) + '%';
+      $('m3-bar').style.width = Math.min(100, (avance / m3) * 100).toFixed(1) + '%';
+
+      renderWeeklySVG(turnos, g.weeklyReq);
+      renderDonutSVG(totalBus);
+    }
+
+    // Gráfico Nativo SVG: Barras Semanales vs Meta
+    function renderWeeklySVG(turnos, weeklyReq) {
+      const map = {};
+      turnos.forEach(t => { map[t.wk] = (map[t.wk] || 0) + t.totalDay; });
+      const keys = Object.keys(map).sort();
+      if (!keys.length) { $('svg-weekly-chart').innerHTML = '<div class="text-muted" style="font-size:12px;">Sin datos</div>'; return; }
+
+      const maxVal = Math.max(weeklyReq * 1.12, ...keys.map(k => map[k]), 500);
+      const W = Math.max(320, keys.length * 110 + 60);
+      const H = 180, padT = 18, padB = 34, padL = 44, padR = 14;
+      const plotH = H - padT - padB;
+      const yGoal = padT + plotH - (weeklyReq / maxVal) * plotH;
+
+      let bars = '';
+      const slot = (W - padL - padR) / keys.length;
+      keys.forEach((k, i) => {
+        const val = map[k];
+        const bh = Math.max(4, (val / maxVal) * plotH);
+        const bx = padL + i * slot + slot * 0.22;
+        const bw = Math.min(48, slot * 0.56);
+        const by = padT + plotH - bh;
+        const shortLbl = fmtWeekLabel(k).replace('Sáb ', '').split(' – ')[0];
+        bars += `
+          <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="#10b981" />
+          <text x="${(bx + bw/2).toFixed(1)}" y="${(by - 5).toFixed(1)}" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">$${Math.round(val)}</text>
+          <text x="${(bx + bw/2).toFixed(1)}" y="${H - 12}" fill="#94a3b8" font-size="10" text-anchor="middle">${shortLbl}</text>
+        `;
+      });
+
+      $('svg-weekly-chart').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${Math.min(W,320)}px;display:block;">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#232f4a" stroke-width="1"/>
+          <line x1="${padL}" y1="${yGoal.toFixed(1)}" x2="${W - padR}" y2="${yGoal.toFixed(1)}" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5,4"/>
+          <text x="${W - padR}" y="${(yGoal - 4).toFixed(1)}" fill="#f59e0b" font-size="10" font-weight="700" text-anchor="end">Meta ${fmtUSD(weeklyReq)}</text>
+          <text x="${padL - 6}" y="${padT + 8}" fill="#64748b" font-size="9" text-anchor="end">$${Math.round(maxVal)}</text>
+          <text x="${padL - 6}" y="${padT + plotH}" fill="#64748b" font-size="9" text-anchor="end">$0</text>
+          ${bars}
+        </svg>`;
+    }
+
+    // Gráfico Nativo SVG: Donut Categorías
+    function renderDonutSVG(totalBus) {
+      const incPre = $('toggle-previaje').checked;
+      const map = {};
+      state.gastos.forEach(g => {
+        if (!incPre && g.categoria === 'Pre-Viaje / Programa') return;
+        map[g.categoria] = (map[g.categoria] || 0) + Number(g.monto);
+      });
+      if (totalBus > 0) map['Bus Trabajo'] = (map['Bus Trabajo'] || 0) + totalBus;
+
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      const total = entries.reduce((s, e) => s + e[1], 0);
+      $('donut-total').textContent = fmtUSD(total);
+
+      if (!total) { $('svg-donut-chart').innerHTML = '<div class="text-muted" style="font-size:12px;">Sin gastos</div>'; return; }
+
+      const colors = ['#ef4444','#3b82f6','#f59e0b','#10b981','#8b5cf6','#ec4899','#14b8a6','#64748b'];
+      const R = 52, C = 2 * Math.PI * R;
+      let offset = 0, segs = '', legend = '';
+
+      entries.forEach(([cat, val], i) => {
+        const col = colors[i % colors.length];
+        const dash = (val / total) * C;
+        segs += `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${col}" stroke-width="18" stroke-dasharray="${dash.toFixed(2)} ${(C - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)" />`;
+        offset += dash;
+        legend += `<div class="legend-item">
+          <span class="flex-center"><span class="legend-dot" style="background:${col};"></span><span>${cat}</span></span>
+          <strong>${fmtUSD(val)} <span class="text-muted" style="font-weight:400;">(${((val/total)*100).toFixed(0)}%)</span></strong>
+        </div>`;
+      });
+
+      $('svg-donut-chart').innerHTML = `
+        <svg width="140" height="140" viewBox="0 0 140 140" style="flex-shrink:0;">
+          <circle cx="70" cy="70" r="${R}" fill="none" stroke="#1e293b" stroke-width="18"/>
+          ${segs}
+          <text x="70" y="67" fill="#94a3b8" font-size="9" text-anchor="middle">TOTAL</text>
+          <text x="70" y="82" fill="#f8fafc" font-size="12" font-weight="800" text-anchor="middle">${fmtUSD(total)}</text>
+        </svg>
+        <div class="legend-list">${legend}</div>`;
+    }
+
+    // ==================== TURNOS (AGRUPADOS SÁB–VIE) ====================
+    function renderTurnos() {
+      const turnos = getEnrichedTurnos();
+      const g = getGoalMetrics(turnos);
+      $('turnos-min-lbl').textContent = fmtUSD(g.dailyReq);
+
+      const totH = turnos.reduce((s, t) => s + t.realH, 0);
+      const totB = turnos.reduce((s, t) => s + t.totalDay, 0);
+      $('turnos-tot-badge').textContent = `${totH.toFixed(2)} h • ${fmtUSD(totB)}`;
+
+      const groups = {};
+      turnos.forEach(t => { (groups[t.wk] = groups[t.wk] || []).push(t); });
+      const wkKeys = Object.keys(groups).sort().reverse();
+
+      $('turnos-list').innerHTML = wkKeys.length ? wkKeys.map(wk => {
+        const arr = groups[wk].slice().reverse();
+        const wH = arr.reduce((s, t) => s + t.realH, 0);
+        const wB = arr.reduce((s, t) => s + t.totalDay, 0);
+        return `
+          <div class="week-header">
+            <span class="text-blue">${fmtWeekLabel(wk)}</span>
+            <span>${wH.toFixed(2)} h • <strong class="text-emerald">${fmtUSD(wB)}</strong></span>
+          </div>
+          <div class="list-group">
+            ${arr.map(t => {
+              const diff = t.totalDay - g.dailyReq;
+              const badge = diff >= 0
+                ? `<span class="pill pill-emerald">✅ Cumplió mín.</span>`
+                : `<span class="pill pill-amber">❌ Faltaron ${fmtUSD(Math.abs(diff))}</span>`;
+              return `<div class="list-row">
+                <div style="min-width:0;">
+                  <div class="flex-center" style="flex-wrap:wrap;">
+                    <strong style="font-size:13px;">${t.fecha}</strong>
+                    <span class="text-muted" style="font-size:11px;">${t.inicio}–${t.fin}</span>
+                    ${badge}
+                  </div>
+                  <div class="text-muted" style="font-size:11px;margin-top:3px;">Reales: <strong>${t.realH.toFixed(2)}h</strong> (Break ${t.breakMin}m) • Bus $${t.bus}${t.tips > 0 ? ` • Tips ${fmtUSD(t.tips)}` : ''}</div>
+                  ${t.notas ? `<div style="font-size:11px;color:var(--dim);">${t.notas}</div>` : ''}
+                </div>
+                <div class="flex-center" style="flex-shrink:0;">
+                  <strong class="text-emerald" style="font-size:14px;">${fmtUSD(t.totalDay)}</strong>
+                  <button class="btn-icon" onclick="editTurno('${t.id}')" title="Editar">✎</button>
+                  <button class="btn-icon del" onclick="askConfirm('delTurno','${t.id}','¿Eliminar turno?','Se borrará este registro.')" title="Eliminar">🗑</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      }).join('') : '<div class="text-muted" style="font-size:12px;padding:12px 0;">Sin turnos registrados.</div>';
+    }
+
+    // ==================== GASTOS ====================
+    function renderGastos() {
+      const q = ($('gastos-search').value || '').toLowerCase().trim();
+      const f = $('gastos-cat-filter').value;
+      let arr = [...state.gastos];
+      if (f === 'operativo') arr = arr.filter(x => x.categoria !== 'Pre-Viaje / Programa');
+      else if (f !== 'all') arr = arr.filter(x => x.categoria === f);
+      if (q) arr = arr.filter(x => (x.descripcion + ' ' + x.categoria + ' ' + (x.notas || '')).toLowerCase().includes(q));
+      arr.sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+      $('gastos-count').textContent = `${arr.length} movimientos`;
+      $('gastos-total').textContent = fmtUSD(arr.reduce((s, x) => s + Number(x.monto), 0));
+
+      $('gastos-list').innerHTML = arr.length ? arr.map(g => `
+        <div class="list-row">
+          <div style="min-width:0;">
+            <div class="flex-center" style="flex-wrap:wrap;">
+              <strong style="font-size:13px;">${g.descripcion}</strong>
+              <span class="pill ${g.categoria === 'Pre-Viaje / Programa' ? 'pill-blue' : 'pill-muted'}">${g.categoria}</span>
+            </div>
+            <div class="text-muted" style="font-size:11px;margin-top:2px;">${g.fecha} • ${g.metodo}${g.notas ? ` • ${g.notas}` : ''}</div>
+          </div>
+          <div class="flex-center" style="flex-shrink:0;">
+            <strong class="text-red" style="font-size:14px;">-${fmtUSD(g.monto)}</strong>
+            <button class="btn-icon" onclick="editGasto('${g.id}')">✎</button>
+            <button class="btn-icon del" onclick="askConfirm('delGasto','${g.id}','¿Eliminar gasto?','Se borrará este movimiento.')">🗑</button>
+          </div>
+        </div>`).join('') : '<div class="text-muted" style="font-size:12px;padding:12px 0;">Sin resultados.</div>';
+    }
+
+    // ==================== DEUDAS ====================
+    function updateTC(val) {
+      const n = Number(val);
+      if (n >= 2.5 && n <= 5.0) {
+        state.tc = n;
+        saveState();
+        renderDeudas();
+        renderDashboard();
+        updateSim();
+        toast('TC actualizado a ' + n.toFixed(2));
+      }
+    }
+
+    function renderDeudas() {
+      const tc = Number(state.tc) || 3.48;
+      $('input-tc').value = tc.toFixed(2);
+      const totPEN = state.deudas.reduce((s, d) => s + Number(d.montoPEN), 0);
+      const diffUSD = (totPEN / CONFIG.historicalTC) - (totPEN / tc);
+
+      const bn = $('tc-banner');
+      if (diffUSD >= 0) {
+        bn.className = 'banner-ok';
+        bn.innerHTML = `<span>💱</span><div>Con TC actual <strong>${tc.toFixed(2)}</strong> vs 3.40 histórico, ahorras <strong>${fmtUSD(diffUSD)}</strong> al pagar tus S/ 9,000.</div>`;
+      } else {
+        bn.className = 'banner-warn';
+        bn.innerHTML = `<span>💱</span><div>Con TC actual <strong>${tc.toFixed(2)}</strong> vs 3.40 histórico, necesitas <strong>${fmtUSD(Math.abs(diffUSD))}</strong> adicionales.</div>`;
+      }
+
+      $('deudas-list').innerHTML = state.deudas.map(d => {
+        const usd = d.montoPEN / tc;
+        const ab = Number(d.abonadoUSD || 0);
+        const rest = Math.max(0, usd - ab);
+        const pct = Math.min(100, (ab / usd) * 100);
+        return `<div class="card" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+          <div>
+            <div class="flex-between">
+              <strong style="font-size:15px;">${d.acreedor}</strong>
+              <span class="pill pill-amber">${fmtPEN(d.montoPEN)}</span>
+            </div>
+            <div class="kpi-sub">${d.detalle}</div>
+            <div class="flex-between mt-2">
+              <strong style="font-size:20px;">${fmtUSD(usd)}</strong>
+              <span style="font-size:11px;color:var(--muted);">Falta: <strong class="text-amber">${fmtUSD(rest)}</strong></span>
+            </div>
+            <div class="progress-track mt-1"><div class="progress-fill" style="width:${pct.toFixed(1)}%;background:var(--emerald);"></div></div>
+            <div class="kpi-sub mt-1">Abonado: <strong class="text-emerald">${fmtUSD(ab)}</strong> (${pct.toFixed(1)}%)</div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" onclick="openAbono('${d.id}')">Abonar (USD / PEN)</button>
+        </div>`;
+      }).join('');
+    }
+
+    function openAbono(id) {
+      const d = state.deudas.find(x => x.id === id);
+      if (!d) return;
+      $('abono-id').value = id;
+      $('abono-title').textContent = 'Abonar a ' + d.acreedor;
+      $('abono-monto').value = '';
+      openModal('abono-modal');
+    }
+
+    function resetAbono() {
+      const d = state.deudas.find(x => x.id === $('abono-id').value);
+      if (d) { d.abonadoUSD = 0; saveState(); renderDeudas(); renderDashboard(); closeModal('abono-modal'); toast('Abono en $0'); }
+    }
+
+    // ==================== PAGAS & SIMULADOR ====================
+    function updateSim() {
+      const h1 = Number($('s-h1').value);
+      const h2 = Number($('s-h2').value);
+      const r2 = Number($('s-r2').value);
+      const ex = Number($('s-ex').value);
+      const sp = Number($('s-sp').value);
+      const tc = Number(state.tc) || 3.48;
+
+      $('sv-h1').textContent = h1 + ' h';
+      $('sv-h2').textContent = h2 + ' h';
+      $('sv-r2').textContent = '$' + r2 + '/h';
+      $('sv-ex').textContent = '$' + ex;
+      $('sv-sp').textContent = '$' + sp;
+
+      const g = getGoalMetrics(getEnrichedTurnos());
+      const wkGross = (h1 * CONFIG.baseRate) + (h2 * r2) + ex;
+      const projGross = g.gross + wkGross * g.weeksLeft;
+      const wkNet = wkGross * (1 - CONFIG.fedTaxRate) - CONFIG.housingWeekly - sp;
+      const netCash = Math.max(0, wkNet * g.weeksLeft);
+      const threeGoals = (9000 / tc) + CONFIG.capitalPropio + CONFIG.nextYearGoal;
+      const extra = netCash - threeGoals;
+
+      $('sim-gross').textContent = fmtUSD(projGross);
+      $('sim-gross-sub').textContent = projGross >= CONFIG.grossGoal ? '✅ Supera $18,000' : `Faltan ${fmtUSD(CONFIG.grossGoal - projGross)} vs $18k`;
+      $('sim-net').textContent = fmtUSD(netCash);
+      $('sim-extra').textContent = (extra >= 0 ? '+' : '') + fmtUSD(extra);
+      $('sim-extra').className = 'kpi-val ' + (extra >= 0 ? 'text-emerald' : 'text-red');
+    }
+
+    function checkFica() {
+      $('fica-alert').classList.toggle('hidden', Number($('p-fica').value || 0) <= 0);
+    }
+
+    function renderPagas() {
+      const arr = [...state.pagas].reverse();
+      $('pagas-list').innerHTML = arr.length ? arr.map(p => `
+        <div class="list-row">
+          <div>
+            <strong style="font-size:13px;">${p.fecha} • Bruto ${fmtUSD(p.bruto)}</strong>
+            <div class="text-muted" style="font-size:11px;">Fed ${fmtUSD(p.fed)} • Housing ${fmtUSD(p.housing)} • ${p.fica > 0 ? `<strong class="text-red">FICA ${fmtUSD(p.fica)}</strong>` : 'FICA $0'}</div>
+          </div>
+          <div class="flex-center">
+            <strong class="text-emerald">+${fmtUSD(p.neto)}</strong>
+            <button class="btn-icon" onclick="editPaga('${p.id}')">✎</button>
+            <button class="btn-icon del" onclick="askConfirm('delPaga','${p.id}','¿Eliminar cheque?','Se borrará este pago.')">🗑</button>
+          </div>
+        </div>`).join('') : '<div class="text-muted" style="font-size:12px;">Aún no registras cheques (primer pago estimado en enero 2027).</div>';
+    }
+
+    function editPaga(id) {
+      const p = state.pagas.find(x => x.id === id);
+      if (!p) return;
+      $('p-id').value = p.id; $('p-fecha').value = p.fecha; $('p-bruto').value = p.bruto;
+      $('p-fed').value = p.fed; $('p-housing').value = p.housing; $('p-fica').value = p.fica; $('p-neto').value = p.neto;
+      $('paga-form-title').textContent = '✎ Editando Cheque';
+      $('btn-cancel-paga').classList.remove('hidden');
+      checkFica();
+    }
+
+    function cancelEditPaga() {
+      $('p-id').value = ''; $('form-paga').reset();
+      $('p-fecha').value = new Date().toISOString().slice(0,10);
+      $('p-housing').value = '380.00'; $('p-fica').value = '0.00';
+      $('paga-form-title').textContent = '💵 Registrar Cheque Quincenal';
+      $('btn-cancel-paga').classList.add('hidden');
+      checkFica();
+    }
+
+    // ==================== MODALES & FORMS ====================
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    function openQuickModal(mode) {
+      $('t-id').value = ''; $('g-id').value = '';
+      $('form-turno').reset(); $('form-gasto').reset();
+      const today = new Date().toISOString().slice(0,10);
+      $('t-fecha').value = today; $('t-inicio').value = '09:00'; $('t-fin').value = '17:00'; $('t-break').value = '30'; $('t-bus').value = '4'; $('t-tips').value = '0';
+      $('g-fecha').value = today;
+      setQuickMode(mode);
+      updateTurnoPrev();
+      openModal('quick-modal');
+    }
+
+    function setQuickMode(mode) {
+      const isT = mode === 'turno';
+      $('form-turno').classList.toggle('hidden', !isT);
+      $('form-gasto').classList.toggle('hidden', isT);
+      $('qm-btn-turno').classList.toggle('active', isT);
+      $('qm-btn-gasto').classList.toggle('active', !isT);
+    }
+
+    function updateTurnoPrev() {
+      const { realH } = calcHours($('t-inicio').value || '09:00', $('t-fin').value || '17:00', $('t-break').value || 0);
+      $('prev-h').textContent = realH.toFixed(2) + ' h';
+      $('prev-b').textContent = fmtUSD(realH * CONFIG.baseRate + Number($('t-tips').value || 0));
+    }
+
+    function editTurno(id) {
+      const t = state.turnos.find(x => x.id === id);
+      if (!t) return;
+      openQuickModal('turno');
+      $('t-id').value = t.id; $('t-fecha').value = t.fecha; $('t-inicio').value = t.inicio;
+      $('t-fin').value = t.fin; $('t-break').value = t.breakMin; $('t-tips').value = t.tips;
+      $('t-bus').value = t.bus; $('t-notas').value = t.notas || '';
+      updateTurnoPrev();
+    }
+
+    function editGasto(id) {
+      const g = state.gastos.find(x => x.id === id);
+      if (!g) return;
+      openQuickModal('gasto');
+      $('g-id').value = g.id; $('g-fecha').value = g.fecha; $('g-monto').value = g.monto;
+      $('g-desc').value = g.descripcion; $('g-cat').value = g.categoria;
+      $('g-metodo').value = g.metodo; $('g-notas').value = g.notas || '';
+    }
+
+    // ==================== SYNC & CONFIRM ====================
+    function openSyncModal() {
+      $('sheets-url').value = SafeStore.get(URL_KEY) || '';
+      openModal('sync-modal');
+    }
+    function updateSyncPill() {
+      const u = SafeStore.get(URL_KEY);
+      $('sync-pill').textContent = u ? '● Sheets conectado' : '● Guardado local';
+      $('sync-pill').className = u ? 'pill pill-emerald' : 'pill pill-muted';
+    }
+    function saveSheetsUrl() {
+      const u = $('sheets-url').value.trim();
+      if (u) { SafeStore.set(URL_KEY, u); toast('URL guardada'); }
+      else { SafeStore.remove(URL_KEY); toast('Desconectado'); }
+      updateSyncPill();
+    }
+    function pushSheets(payload) {
+      const u = SafeStore.get(URL_KEY);
+      if (!u) return;
+      try { fetch(u, { method: 'POST', mode: 'no-cors', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) }); } catch (e) {}
+    }
+    function copyScript() {
+      const ta = document.createElement('textarea');
+      ta.value = $('apps-script-code').innerText;
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      toast('Apps Script v3 copiado');
+    }
+    function exportJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'wt_finance_v5_backup.json';
+      a.click();
+      toast('JSON exportado');
+    }
+    function importJSON(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        try {
+          const p = JSON.parse(e.target.result);
+          if (p.turnos && p.gastos && p.deudas) { state = p; saveState(); renderAll(); closeModal('sync-modal'); toast('Respaldo importado'); }
+          else toast('JSON inválido');
+        } catch { toast('Error al leer archivo'); }
+      };
+      r.readAsText(f);
+    }
+
+    function askConfirm(type, id, title, desc) {
+      confirmAction = { type, id };
+      $('c-title').textContent = title;
+      $('c-desc').textContent = desc;
+      openModal('confirm-modal');
+    }
+    function runConfirm() {
+      if (!confirmAction) return;
+      const { type, id } = confirmAction;
+      if (type === 'reset') { state = JSON.parse(JSON.stringify(INITIAL_DATA)); toast('Datos restaurados'); }
+      if (type === 'delTurno') { state.turnos = state.turnos.filter(x => x.id !== id); toast('Turno eliminado'); }
+      if (type === 'delGasto') { state.gastos = state.gastos.filter(x => x.id !== id); toast('Gasto eliminado'); }
+      if (type === 'delPaga') { state.pagas = state.pagas.filter(x => x.id !== id); toast('Cheque eliminado'); }
+      saveState(); renderAll(); closeModal('confirm-modal');
+    }
+
+    // ==================== SUBMITS ====================
+    $('form-turno').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = $('t-id').value;
+      const obj = {
+        id: id || 't_' + Date.now(),
+        fecha: $('t-fecha').value, inicio: $('t-inicio').value, fin: $('t-fin').value,
+        breakMin: Number($('t-break').value || 0), tips: Number($('t-tips').value || 0),
+        bus: Number($('t-bus').value || 0), notas: $('t-notas').value.trim()
+      };
+      if (id) state.turnos = state.turnos.map(x => x.id === id ? obj : x);
+      else state.turnos.push(obj);
+      const enr = getEnrichedTurnos().find(x => x.id === obj.id);
+      if (!id && enr) pushSheets({ type: 'turno', ...enr });
+      saveState(); renderAll(); closeModal('quick-modal'); toast(id ? 'Turno actualizado' : 'Turno guardado');
+    });
+
+    $('form-gasto').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = $('g-id').value;
+      const obj = {
+        id: id || 'g_' + Date.now(),
+        fecha: $('g-fecha').value, descripcion: $('g-desc').value.trim(),
+        categoria: $('g-cat').value, metodo: $('g-metodo').value,
+        monto: Number($('g-monto').value), notas: $('g-notas').value.trim()
+      };
+      if (id) state.gastos = state.gastos.map(x => x.id === id ? obj : x);
+      else { state.gastos.push(obj); pushSheets({ type: 'gasto', ...obj }); }
+      saveState(); renderAll(); closeModal('quick-modal'); toast(id ? 'Gasto actualizado' : 'Gasto guardado');
+    });
+
+    $('form-abono').addEventListener('submit', e => {
+      e.preventDefault();
+      const d = state.deudas.find(x => x.id === $('abono-id').value);
+      const raw = Number($('abono-monto').value || 0);
+      const tc = Number(state.tc) || 3.48;
+      const usd = $('abono-moneda').value === 'PEN' ? raw / tc : raw;
+      if (d && usd > 0) {
+        d.abonadoUSD = Number(((d.abonadoUSD || 0) + usd).toFixed(2));
+        pushSheets({ type: 'deuda', acreedor: d.acreedor, montoPEN: d.montoPEN, abonadoUSD: d.abonadoUSD, tc });
+        saveState(); renderDeudas(); renderDashboard(); closeModal('abono-modal'); toast('Abono sumado (' + fmtUSD(usd) + ')');
+      }
+    });
+
+    $('form-paga').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = $('p-id').value;
+      const obj = {
+        id: id || 'p_' + Date.now(),
+        fecha: $('p-fecha').value, bruto: Number($('p-bruto').value),
+        fed: Number($('p-fed').value), housing: Number($('p-housing').value),
+        fica: Number($('p-fica').value), neto: Number($('p-neto').value)
+      };
+      if (id) state.pagas = state.pagas.map(x => x.id === id ? obj : x);
+      else { state.pagas.push(obj); pushSheets({ type: 'paga', ...obj }); }
+      saveState(); cancelEditPaga(); renderAll(); toast(id ? 'Cheque actualizado' : 'Cheque guardado');
+    });
+
+    ['t-inicio','t-fin','t-break','t-tips'].forEach(id => $(id).addEventListener('input', updateTurnoPrev));
+
+    function renderAll() {
+      renderDashboard();
+      renderTurnos();
+      renderGastos();
+      renderDeudas();
+      renderPagas();
+      updateSim();
+      updateSyncPill();
+    }
+
+    window.onload = function () {
+      $('p-fecha').value = new Date().toISOString().slice(0,10);
+      renderAll();
+    };
+  </script>
+</body>
+</html>
